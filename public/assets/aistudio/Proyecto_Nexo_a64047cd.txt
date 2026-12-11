@@ -1,0 +1,20 @@
+nexo-sensorial/
+├── index.html
+├── css/
+│   ├── variables.css
+│   ├── base.css
+│   ├── components.css
+│   └── tailwind.css
+├── js/
+│   ├── state.js
+│   ├── audio.js
+│   ├── haptic.js
+│   ├── breathing.js
+│   ├── step-counter.js
+│   ├── speech.js
+│   ├── maps.js
+│   ├── music.js
+│   ├── visual.js
+│   ├── profile.js
+│   └── app.js
+└── README.md

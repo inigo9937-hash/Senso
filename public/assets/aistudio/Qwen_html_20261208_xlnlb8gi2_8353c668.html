@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXO Sensorial — Prototipo Interactivo</title>
+<link rel="stylesheet" href="css/variables.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4">
+<main id="appShell" aria-label="Prototipo NEXO Sensorial" class="app-shell w-full sm:max-w-[412px] h-screen sm:h-[850px] sm:max-h-[94vh] sm:rounded-[38px] sm:border sm:shadow-2xl flex flex-col overflow-hidden relative">
+<!-- Barra de estado superior -->
+<header class="px-5 pt-3 pb-2 flex items-center justify-between text-xs text-sub shrink-0">
+<span id="clockDisplay" class="font-semibold tracking-wide">09:42</span>
+<div class="flex items-center gap-2">
+<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>DEMO · sin BLE</span>
+</div>
+</header>
+<!-- Píldora de Conexión y Simulador de Hardware -->
+<section class="px-4 pb-2 shrink-0">
+<div class="surface-card rounded-2xl p-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span id="statusDot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors duration-300" style="background-color: #5C8D76;"></span>
+<p class="text-xs text-sub truncate">
+<strong class="text-main font-semibold">Core</strong> demo ·
+<strong class="text-main font-semibold">Beacon</strong> demo ·
+<strong class="text-main font-semibold">Lens</strong> demo
+</p>
+</div>
+<button id="toggleHardwarePreviewBtn" type="button" aria-expanded="true" aria-controls="hardwarePreviewPanel" class="text-xs px-2.5 py-1.5 rounded-xl surface-elevated text-main font-medium hover:opacity-90 transition shrink-0">
+Simulador
+</button>
+</div>
+<div id="hardwarePreviewPanel" class="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center transition-all duration-300">
+<div class="surface-elevated rounded-xl p-2 flex flex-col items-center justify-center">
+<div class="relative w-9 h-9 flex items-center justify-center mb-1">
+<span id="simCoreRing" class="absolute inset-0 rounded-full opacity-30 anim-pulse-slow" style="background-color: #5C8D76;"></span>
+<svg class="w-5 h-5 text-main relative z-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<rect x="6" y="4" width="12" height="16" rx="4" />
+<path d="M9 2h6M9 22h6" stroke-linecap="round" />
+</svg>
+</div>
+<span class="text-[11px] font-semibold text-main">NEXO Core</span>
+<span id="simCoreLabel" class="text-[10px] text-sub leading-tight">Pulso suave</span>
+</div>
+<div class="surface-elevated rounded-xl p-2 flex flex-col items-center justify-center">
+<div class="relative w-9 h-9 flex items-center justify-center mb-1">
+<span id="simBeaconGlow" class="w-7 h-7 rounded-full transition-all duration-500 shadow-md" style="background-color: #f5deb3; box-shadow: 0 0 14px #f5deb3;"></span>
+</div>
+<span class="text-[11px] font-semibold text-main">Beacon LED</span>
+<span id="simBeaconLabel" class="text-[10px] text-sub leading-tight">2700K · 55%</span>
+</div>
+<div class="surface-elevated rounded-xl p-2 flex flex-col items-center justify-center">
+<div class="relative w-9 h-9 flex items-center justify-center mb-1">
+<div id="simLensTint" class="w-8 h-5 rounded-md border border-current flex items-center justify-center transition-all duration-500" style="background-color: rgba(92, 141, 118, 0.35);">
+<span id="simLensPct" class="text-[9px] font-bold text-main">35%</span>
+</div>
+</div>
+<span class="text-[11px] font-semibold text-main">Lens / Audio</span>
+<span id="simAudioLabel" class="text-[10px] text-sub leading-tight">-20 dB · Voz</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Banner de Notificación -->
+<div id="toastBanner" role="status" aria-live="polite" class="mx-4 mb-2 px-3.5 py-2 rounded-xl text-xs font-medium flex items-center justify-between opacity-0 pointer-events-none transition-opacity duration-300 surface-elevated text-main shrink-0">
+<span id="toastText">Perfil actualizado</span>
+<span class="text-[10px] text-dim">Demo local</span>
+</div>
+<!-- ÁREA DE CONTENIDO DINÁMICO -->
+<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-4">
+<!-- PESTAÑA 1: CONTROL DIRECTO -->
+<section id="tab-control" class="space-y-4">
+<div class="flex items-center justify-between pt-1">
+<div>
+<h1 class="text-xl font-bold text-main tracking-tight">Ajustes rápidos</h1>
+<p class="text-xs text-sub">Elige una plantilla o guarda una combinación propia</p>
+<p class="text-[11px] text-sub mt-1">Prototipo de interfaz: no controla hardware ni sustituye consejo profesional.</p>
+</div>
+<span id="activeProfileBadge" class="text-xs font-semibold px-3 py-1.5 rounded-full text-white transition-colors duration-300" style="background-color: #5C8D76;">
+Concentración
+</span>
+</div>
+<div class="surface-card rounded-2xl p-4 space-y-3">
+<h2 class="text-sm font-bold text-main">¿Qué te vendría bien ahora?</h2>
+<p class="text-xs text-sub">Elige según este momento, no según una etiqueta. NEXO no detecta tu estado ni iniciará ejercicios sin que los abras.</p>
+<label for="currentSupportNeed" class="block text-xs font-semibold text-sub">Ahora me vendría bien…</label>
+<select id="currentSupportNeed" class="w-full p-2 rounded-xl surface-elevated text-main text-xs">
+<option value="" selected>Elige si te apetece (opcional)</option>
+<option value="down">Bajar estímulos</option>
+<option value="up">Activarme un poco</option>
+<option value="move">Explorar movimiento</option>
+<option value="breath">Probar respiración guiada</option>
+<option value="calm">Estoy en calma; no cambiar nada</option>
+<option value="unsure">No lo sé todavía</option>
+</select>
+<button id="showCurrentSupportBtn" type="button" class="w-full py-2 px-3 rounded-xl surface-elevated text-main text-xs font-semibold">Ver opciones</button>
+<p id="currentSupportStatus" role="status" aria-live="polite" class="text-xs text-sub">No hay nada activo. Puedes dejarlo así.</p>
+<div id="currentSupportSuggestions" class="space-y-2"></div>
+</div>
+<!-- Cuadrícula 2x2 de Perfiles Sensoriales -->
+<div id="profileGrid" class="grid grid-cols-2 gap-3">
+<button type="button" data-profile="enfoque" class="profile-card surface-card rounded-2xl p-4 text-left flex flex-col justify-between min-h-[146px] relative overflow-hidden focus:outline-none" aria-pressed="false">
+<div class="flex items-center justify-between w-full">
+<span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background-color: #5C8D76;">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3" />
+<path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke-linecap="round" />
+</svg>
+</span>
+<span class="profile-check w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[11px]">✓</span>
+</div>
+<div class="mt-3">
+<h2 class="text-base font-bold text-main">Concentración</h2>
+<p class="text-xs text-sub mt-1 leading-snug">Plantilla editable · combina sonido, luz y tacto</p>
+</div>
+</button>
+<button type="button" data-profile="transito" class="profile-card surface-card rounded-2xl p-4 text-left flex flex-col justify-between min-h-[146px] relative overflow-hidden focus:outline-none" aria-pressed="false">
+<div class="flex items-center justify-between w-full">
+<span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background-color: #D49A42;">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke-linejoin="round" />
+</svg>
+</span>
+<span class="profile-check w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[11px]">✓</span>
+</div>
+<div class="mt-3">
+<h2 class="text-base font-bold text-main">Entorno intenso</h2>
+<p class="text-xs text-sub mt-1 leading-snug">Plantilla editable · cambia solo lo que te ayuda</p>
+</div>
+</button>
+<button type="button" data-profile="activacion" class="profile-card surface-card rounded-2xl p-4 text-left flex flex-col justify-between min-h-[146px] relative overflow-hidden focus:outline-none" aria-pressed="false">
+<div class="flex items-center justify-between w-full">
+<span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background-color: #C86D51;">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke-linejoin="round" />
+</svg>
+</span>
+<span class="profile-check w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[11px]">✓</span>
+</div>
+<div class="mt-3">
+<h2 class="text-base font-bold text-main">Más estímulo</h2>
+<p class="text-xs text-sub mt-1 leading-snug">Plantilla editable · más señal en canales elegidos</p>
+</div>
+</button>
+<button type="button" data-profile="descompresion" class="profile-card surface-card rounded-2xl p-4 text-left flex flex-col justify-between min-h-[146px] relative overflow-hidden focus:outline-none" aria-pressed="false">
+<div class="flex items-center justify-between w-full">
+<span class="w-9 h-9 rounded-xl flex items-center justify-center text-white" style="background-color: #4E7FA6;">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M4 12c2.5-3 5.5-3 8 0s5.5 3 8 0" stroke-linecap="round" />
+<path d="M4 17c2.5-3 5.5-3 8 0s5.5 3 8 0" stroke-linecap="round" />
+</svg>
+</span>
+<span class="profile-check w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[11px]">✓</span>
+</div>
+<div class="mt-3">
+<h2 class="text-base font-bold text-main">Menos estímulo</h2>
+<p class="text-xs text-sub mt-1 leading-snug">Plantilla editable · menos señal en canales elegidos</p>
+</div>
+</button>
+</div>
+<div class="surface-card rounded-2xl p-3 flex items-center justify-between gap-3">
+<p class="text-xs text-sub leading-relaxed">Las plantillas son solo puntos de partida. Puedes crear combinaciones distintas para lugares, actividades o momentos del día.</p>
+<button id="createProfileBtn" type="button" class="px-3 py-2 rounded-xl bg-[#5C8D76] text-white text-xs font-bold shrink-0">Crear ajuste</button>
+</div>
+<div id="breathingGuideCard" class="hidden surface-card rounded-2xl p-4 text-center border border-[#4E7FA6]/40">
+<div class="flex items-center justify-center gap-4">
+<div class="w-14 h-14 rounded-full bg-[#4E7FA6]/25 flex items-center justify-center" aria-hidden="true">
+<div class="w-10 h-10 rounded-full bg-[#4E7FA6]"></div>
+</div>
+<div class="text-left">
+<p class="text-sm font-bold text-main">Respiración guiada (opcional)</p>
+<p class="text-xs text-sub mt-0.5">No se inicia hasta que tú lo elijas.</p>
+</div>
+</div>
+<button id="openBreathingExerciseBtn" type="button" class="mt-3 px-3 py-2 rounded-xl surface-elevated text-main text-xs font-semibold">Abrir ejercicio</button>
+</div>
+<div class="pt-1 space-y-2">
+<label for="pauseProfileSelect" class="block text-xs text-sub">Mi botón de pausa aplica este ajuste:</label>
+<select id="pauseProfileSelect" class="w-full px-3 py-2 rounded-xl surface-elevated text-main text-sm"></select>
+<button id="emergencyHoldBtn" type="button" aria-describedby="pauseHelpText" class="w-full h-14 rounded-2xl surface-card relative overflow-hidden flex items-center justify-center gap-2.5 font-bold text-sm text-main border border-[#4E7FA6]/50 active:scale-[0.99] transition-transform">
+<div id="emergencyProgressFill" class="hold-progress-fill absolute left-0 top-0 bottom-0 bg-[#4E7FA6]/40 w-0 pointer-events-none"></div>
+<svg class="w-5 h-5 text-[#4E7FA6] relative z-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" />
+</svg>
+<span id="emergencyBtnLabel" class="relative z-10">Mantén 1s para activar mi pausa</span>
+</button>
+<p id="pauseHelpText" class="text-[11px] text-sub">Puedes elegir una combinación distinta en cualquier momento.</p>
+</div>
+</section>
+<!-- Las demás pestañas continúan aquí... (omitidas por brevedad) -->
+</div>
+<!-- BARRA DE NAVEGACIÓN INFERIOR -->
+<nav aria-label="Navegación principal" class="surface-card border-t px-2 py-2 grid gap-1 shrink-0" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+<button type="button" aria-current="page" data-nav="control" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-main">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<rect x="3" y="3" width="7" height="7" rx="1.5" />
+<rect x="14" y="3" width="7" height="7" rx="1.5" />
+<rect x="3" y="14" width="7" height="7" rx="1.5" />
+<rect x="14" y="14" width="7" height="7" rx="1.5" />
+</svg>
+<span class="text-[11px] font-semibold">Control</span>
+</button>
+<button type="button" data-nav="umbrales" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sub">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" stroke-linecap="round" />
+</svg>
+<span class="text-[11px] font-semibold">Canales</span>
+</button>
+<button type="button" data-nav="rutinas" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sub">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9" />
+<path d="M12 7v5l3 3" stroke-linecap="round" />
+</svg>
+<span class="text-[11px] font-semibold">Rutinas</span>
+</button>
+<button type="button" data-nav="mapas" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sub">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" stroke-linejoin="round" />
+<path d="M9 3v15m6-12v15" stroke-linecap="round" />
+</svg>
+<span class="text-[10px] font-semibold">Mapas</span>
+</button>
+<button type="button" data-nav="comunicacion" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sub">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M4 5h16v11H9l-5 4V5z" stroke-linejoin="round" />
+<path d="M8 9h8M8 12h5" stroke-linecap="round" />
+</svg>
+<span class="text-[10px] font-semibold">Mensajes</span>
+</button>
+<button type="button" data-nav="ajustes" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition text-sub">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3" />
+<path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+</svg>
+<span class="text-[11px] font-semibold">Ajustes</span>
+</button>
+</nav>
+</main>
+<!-- Scripts -->
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/haptic.js"></script>
+<script src="js/breathing.js"></script>
+<script src="js/step-counter.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/music.js"></script>
+<script src="js/visual.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

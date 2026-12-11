@@ -1,0 +1,6 @@
+{
+  "name": "NEXO Sensorial",
+  "description": "Configurador sensorial accesible con perfiles personalizables, sonido ambiental, feedback háptico, respiración guiada, mapas de entorno y tarjetas de comunicación.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
