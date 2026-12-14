@@ -197,9 +197,10 @@ fun NexoAppRoot(viewModel: NexoViewModel = viewModel()) {
                                 activeProfile = activeProfile,
                                 showSimulator = state.persisted.showSimulator,
                                 reducedMotion = state.persisted.reducedMotion,
-                                isNoisePlaying = state.isNoiseAudioActive,
+                                isAudioPlaying = state.isNoiseAudioActive || state.isMusicPlaying,
                                 toastMessage = state.toastMessage,
                                 onToggleSimulator = viewModel::toggleSimulator,
+                                onStopAllAudio = viewModel::stopAllAudio,
                                 modifier = Modifier.padding(bottom = 10.dp)
                             )
 
@@ -300,6 +301,7 @@ fun NexoAppRoot(viewModel: NexoViewModel = viewModel()) {
                                         onOpenOnboarding = { viewModel.setOnboardingVisible(true) },
                                         onExportJsonRequested = viewModel::exportConfigJson,
                                         onImportJsonContent = viewModel::importConfigJson,
+                                        onResetDefaults = viewModel::resetAllToDefaults,
                                         onShowToast = viewModel::showToast
                                     )
                                 }

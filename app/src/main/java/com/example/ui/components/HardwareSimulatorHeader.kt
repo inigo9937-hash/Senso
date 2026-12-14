@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Vibration
@@ -60,16 +62,17 @@ fun HardwareSimulatorHeader(
     activeProfile: SensoryProfile,
     showSimulator: Boolean,
     reducedMotion: Boolean,
-    isNoisePlaying: Boolean,
+    isAudioPlaying: Boolean,
     toastMessage: String?,
     onToggleSimulator: () -> Unit,
+    onStopAllAudio: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val nexo = LocalNexoColors.current
     val accent = activeProfile.accentColor
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Top minimal status bar matching prototype header
+        // Top minimal status bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -83,6 +86,36 @@ fun HardwareSimulatorHeader(
                 color = nexo.textSecondary
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isAudioPlaying) {
+                    Surface(
+                        color = accent.copy(alpha = 0.22f),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = onStopAllAudio)
+                            .testTag("quick_mute_audio_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.VolumeOff,
+                                contentDescription = "Silenciar audio",
+                                tint = nexo.textPrimary,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Silenciar",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = nexo.textPrimary
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 Box(
                     modifier = Modifier
                         .size(8.dp)
@@ -91,7 +124,7 @@ fun HardwareSimulatorHeader(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isNoisePlaying) "Audio activo · Local" else "LOCAL · sin BLE",
+                    text = if (isAudioPlaying) "Audio activo" else "Modo local",
                     style = MaterialTheme.typography.bodySmall,
                     color = nexo.textSecondary
                 )

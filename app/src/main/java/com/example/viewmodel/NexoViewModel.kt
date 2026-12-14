@@ -199,6 +199,13 @@ class NexoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun stopAllAudio() {
+        audioEngine.stopNoise()
+        audioEngine.pausePersonalMusic()
+        _uiState.update { it.copy(isNoiseAudioActive = false, isMusicPlaying = false) }
+        showToast("Audio silenciado")
+    }
+
     private fun syncAudioWithActiveProfile() {
         val state = _uiState.value
         val active = state.activeProfile
@@ -595,6 +602,24 @@ class NexoViewModel(application: Application) : AndroidViewModel(application) {
             .onFailure {
                 showToast("El archivo JSON no tiene un formato válido")
             }
+    }
+
+    fun resetAllToDefaults() {
+        stopAllAudio()
+        stopBreathing()
+        hapticEngine.cancel()
+        val fresh = NexoPersistedState()
+        _uiState.update {
+            NexoUiState(
+                persisted = fresh,
+                activeTab = NexoTab.AJUSTES,
+                isHardwareAccelerometerAvailable = stepCounterEngine.isHardwareSensorAvailable
+            )
+        }
+        viewModelScope.launch {
+            repository.saveState(fresh)
+        }
+        showToast("Datos restablecidos a los valores iniciales")
     }
 
     override fun onCleared() {

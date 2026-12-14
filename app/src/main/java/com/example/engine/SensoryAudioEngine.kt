@@ -95,11 +95,13 @@ class SensoryAudioEngine(private val context: Context) {
             var b6 = 0.0
             var brown = 0.0
             var rainPhase = 0.0
+            var smoothedGain = 0.0f
 
             while (isActive && isNoisePlaying) {
                 val type = currentNoiseType
-                val gain = currentVolume
+                val targetGain = currentVolume
                 for (i in samples.indices) {
+                    smoothedGain += (targetGain - smoothedGain) * 0.002f
                     val white = Random.nextDouble(-1.0, 1.0)
                     val sample = when (type) {
                         NoiseType.NONE -> 0.0
@@ -128,7 +130,7 @@ class SensoryAudioEngine(private val context: Context) {
                             ((b0 + b1) * 0.85 * swell) + drop
                         }
                     }
-                    val scaled = (sample * gain * Short.MAX_VALUE).toInt()
+                    val scaled = (sample * smoothedGain * Short.MAX_VALUE).toInt()
                         .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
                     samples[i] = scaled.toShort()
                 }

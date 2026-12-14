@@ -19,10 +19,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -35,6 +38,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,12 +71,14 @@ fun AjustesScreen(
     onOpenOnboarding: () -> Unit,
     onExportJsonRequested: () -> String,
     onImportJsonContent: (String) -> Unit,
+    onResetDefaults: () -> Unit,
     onShowToast: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val nexo = LocalNexoColors.current
     val context = LocalContext.current
     val accent = activeProfile.accentColor
+    var showResetConfirmDialog by remember { mutableStateOf(false) }
 
     var displayName by remember(autoprofile) { mutableStateOf(autoprofile.displayName) }
     var schoolOrGroup by remember(autoprofile) { mutableStateOf(autoprofile.schoolOrGroup) }
@@ -323,7 +329,7 @@ fun AjustesScreen(
                     onClick = onOpenOnboarding,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Outlined.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Ver guía de bienvenida")
                 }
@@ -367,7 +373,72 @@ fun AjustesScreen(
             }
         }
 
+        // Privacidad, aviso y restablecimiento
+        Surface(
+            color = nexo.surface,
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, nexo.borderSubtle),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.PrivacyTip, contentDescription = null, tint = accent)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Privacidad y aviso · v1.0", style = MaterialTheme.typography.titleMedium, color = nexo.textPrimary)
+                }
+                Text(
+                    text = "Todos tus datos, rutinas, mapas y tarjetas se guardan únicamente en este dispositivo. NEXO Sensorial no requiere cuenta ni envía datos a servidores externos.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = nexo.textSecondary
+                )
+                Text(
+                    text = "Herramienta de apoyo sensorial y accesibilidad comunicativa. No sustituye evaluación ni orientación médica o terapéutica.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = nexo.textMuted
+                )
+                OutlinedButton(
+                    onClick = { showResetConfirmDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("reset_defaults_button")
+                ) {
+                    Icon(Icons.Outlined.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Restablecer valores iniciales")
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
+    }
+
+    if (showResetConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmDialog = false },
+            title = { Text("Restablecer aplicación") },
+            text = {
+                Text("Se borrarán tus datos personales, ajustes propios, rutinas y zonas guardadas para volver al estado inicial. ¿Quieres continuar?")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetConfirmDialog = false
+                        onResetDefaults()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC86D51))
+                ) {
+                    Text("Restablecer")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmDialog = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 

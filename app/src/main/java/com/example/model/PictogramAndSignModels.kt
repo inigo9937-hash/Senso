@@ -2,6 +2,7 @@ package com.example.model
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AccessTime
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.outlined.HearingDisabled
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.LocalDrink
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Psychology
@@ -248,7 +248,7 @@ object PictogramSignCatalog {
             category = PictogramCategory.NEEDS,
             icon = Icons.Outlined.Wc,
             accentHex = 0xFF5C8D76,
-            keywords = listOf("bano", "aseo", "servicio", "wc"),
+            keywords = listOf("baño", "bano", "aseo", "servicio", "wc"),
             signPose = SignPose.WC_BATHROOM,
             lseExecutionHint = "Mano con pulgar e índice o letra B tocando suavemente la nariz o el hombro."
         ),
@@ -266,7 +266,7 @@ object PictogramSignCatalog {
             id = "pic_estudiar",
             label = "Leer / Clase",
             category = PictogramCategory.CLASSROOM,
-            icon = Icons.Outlined.MenuBook,
+            icon = Icons.AutoMirrored.Outlined.MenuBook,
             accentHex = 0xFF5C8D76,
             keywords = listOf("leer", "libro", "estudiar", "tarea", "escribir", "examen"),
             signPose = SignPose.BOOK_STUDY,
@@ -339,7 +339,9 @@ object PictogramSignCatalog {
             }
             val token = words[i]
             matched = pictograms.firstOrNull { pic ->
-                pic.keywords.any { it == token || (token.length >= 4 && it.startsWith(token)) }
+                pic.keywords.any {
+                    it == token || (!stopWords.contains(token) && !it.contains(' ') && token.length >= 4 && it.startsWith(token))
+                }
             }
             if (matched != null) {
                 result.add(matched)
